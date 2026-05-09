@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+  <!-- Same grip as idle; lash extended like BadClaude flick frame -->
+  <path
+    d="M 32 96 C 44 58 78 28 118 22"
+    stroke="#ffffff"
+    stroke-width="14"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 32 96 C 44 58 78 28 118 22"
+    stroke="#111111"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />

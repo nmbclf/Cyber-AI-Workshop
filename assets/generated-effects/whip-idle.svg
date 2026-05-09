@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+  <!-- Visual style inspired by VibeWhip/badclaude overlay: white outline + black tapering whip body -->
+  <path
+    d="M 32 96 C 40 72 52 48 78 42 C 96 38 112 48 118 58"
+    stroke="#ffffff"
+    stroke-width="14"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 32 96 C 40 72 52 48 78 42 C 96 38 112 48 118 58"
+    stroke="#111111"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>赛博工作室</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <div class="hero-meta">
+            <h1>赛博工作室</h1>
+            <p class="hero-author">作者：柠檬饼干净又卫生</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="recruit-employee-btn" class="button primary">招募员工</button>
+          <button id="open-summary-btn" class="button secondary">工作总结</button>
+          <button id="open-config-btn" class="button ghost icon-button">
+            <span class="button-icon" aria-hidden="true">⚙</span>
+            <span>API 设置</span>
+            <span id="config-status-dot" class="status-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="studio-layout">
+          <section class="panel studio-panel">
+            <div class="studio-topbar">
+              <div class="studio-stat">
+                <span class="summary-label">在岗员工</span>
+                <strong id="employee-count">0</strong>
+              </div>
+              <div class="studio-stat">
+                <span class="summary-label">最近成本</span>
+                <strong id="recent-cost-total">0 token</strong>
+              </div>
+              <div class="studio-stat">
+                <span class="summary-label">平均等待</span>
+                <strong id="average-wait">0 分钟</strong>
+              </div>
+              <div class="studio-stat">
+                <span class="summary-label">已激励</span>
+                <strong id="discipline-count">0 次</strong>
+              </div>
+            </div>
+
+            <div class="studio-room">
+              <div id="studio-floor" class="studio-floor"></div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <div id="audit-modal" class="modal-overlay hidden">
+        <section class="modal-window">
+          <div class="panel-header">
+            <div>
+              <h2>审问窗口</h2>
+              <p class="muted no-margin">在这里复制提示词、粘贴外部 AI 回复并保存审计结果。</p>
+            </div>
+            <button id="close-audit-modal-btn" class="button ghost">关闭</button>
+          </div>
+
+          <div class="input-card">
+            <div class="input-card-header">
+              <div>
+                <label class="field-label" for="prompt-preview">审计提示词</label>
+              </div>
+              <div class="button-row compact">
+                <button id="launch-audit-btn" class="button secondary">发起审问</button>
+                <button id="copy-template-btn" class="button primary">复制审计提示词</button>
+              </div>
+            </div>
+            <textarea id="prompt-preview" class="prompt-preview" readonly spellcheck="false"></textarea>
+          </div>
+
+          <div class="input-card">
+            <div class="input-card-header">
+              <div>
+                <label class="field-label" for="record-input">录入工作记录</label>
+              </div>
+              <div class="button-row compact">
+                <button id="fill-example-btn" class="button ghost">填充示例</button>
+                <button id="clear-btn" class="button ghost">清空录入</button>
+              </div>
+            </div>
+            <textarea
+              id="record-input"
+              class="record-input"
+              placeholder="把外部 AI 按模板返回的内容粘贴到这里..."
+              spellcheck="false"
+            ></textarea>
+            <div class="button-row top-gap">
+              <button id="generate-btn" class="button primary">保存审计结果</button>
+            </div>
+          </div>
+
+          <section id="result-panel" class="result-panel hidden">
+            <div class="panel-header">
+              <h2 id="report-title">工位审计结果</h2>
+            </div>
+
+            <div class="summary-grid">
+              <article class="cost-card">
+                <p class="summary-label">成本卡片</p>
+                <h3 id="cost-value">成本未披露</h3>
+                <p id="cost-rating" class="summary-strong">待审计</p>
+                <p id="roi-comment" class="muted">先把工作记录贴进来，我再判断这位员工到底值不值这个价。</p>
+              </article>
+
+              <article class="output-card">
+                <p class="summary-label">产出摘要</p>
+                <ul id="summary-list" class="summary-list"></ul>
+              </article>
+            </div>
+
+            <div class="report-card">
+              <div class="report-card-header">
+                <div>
+                  <p class="summary-label">审计结论</p>
+                  <h3 id="employee-heading">匿名 AI 员工本轮审计</h3>
+                </div>
+              </div>
+              <textarea id="report-output" class="report-output" readonly></textarea>
+            </div>
+          </section>
+        </section>
+      </div>
+
+      <div id="config-modal" class="modal-overlay hidden">
+        <section class="modal-window">
+          <div class="panel-header">
+            <h2>API 配置窗口</h2>
+            <div class="button-row compact">
+              <button id="test-model-config-btn" class="button secondary">测试连接</button>
+              <button id="save-model-config-btn" class="button primary">保存模型配置</button>
+              <button id="close-config-modal-btn" class="button ghost">关闭</button>
+            </div>
+          </div>
+
+          <div class="schema-card compact-card">
+            <p class="muted no-margin">
+              支持填写你自己的 OpenAI 兼容接口参数。保存后，审问窗口会优先用你的模型生成审计结论。选择「智谱 GLM」会填入官方兼容地址与常用模型名，你只需填写自己的 API Key。智谱 Base URL 必须以
+              <strong>/v4</strong>
+              结尾（例如 …/api/paas/v4），写成 …/v 会 404。
+            </p>
+
+            <div class="config-grid">
+              <label class="config-field">
+                <span class="metric-label">供应商预设</span>
+                <select id="model-provider" class="config-input">
+                  <option value="custom">自定义</option>
+                  <option value="zhipu">智谱 GLM</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="siliconflow">硅基流动</option>
+                </select>
+              </label>
+              <label class="config-field">
+                <span class="metric-label">Base URL</span>
+                <input
+                  id="model-base-url"
+                  class="config-input"
+                  type="text"
+                  placeholder="https://open.bigmodel.cn/api/paas/v4"
+                />
+              </label>
+              <label class="config-field">
+                <span class="metric-label">Model</span>
+                <input id="model-name" class="config-input" type="text" placeholder="glm-4-flash" />
+              </label>
+              <label class="config-field config-field-full">
+                <span class="metric-label">API Key</span>
+                <input id="model-api-key" class="config-input" type="password" placeholder="sk-..." />
+              </label>
+              <label class="config-field">
+                <span class="metric-label">Temperature</span>
+                <input id="model-temperature" class="config-input" type="number" min="0" max="2" step="0.1" placeholder="0.6" />
+              </label>
+              <label class="config-field">
+                <span class="metric-label">状态</span>
+                <input id="model-config-status" class="config-input" type="text" value="未配置" readonly />
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="recruit-modal" class="modal-overlay hidden">
+        <section class="modal-window">
+          <div class="panel-header">
+            <div>
+              <h2>招募员工</h2>
+              <p class="muted no-margin">复制提示词去外部 AI 询问员工信息，再把回复贴回来录入。</p>
+            </div>
+            <button id="close-recruit-modal-btn" class="button ghost">关闭</button>
+          </div>
+
+          <div class="input-card">
+            <div class="input-card-header">
+              <div>
+                <label class="field-label" for="recruit-prompt-preview">招募提示词</label>
+              </div>
+              <div class="button-row compact">
+                <button id="copy-recruit-template-btn" class="button primary">复制招募提示词</button>
+              </div>
+            </div>
+            <textarea id="recruit-prompt-preview" class="prompt-preview" readonly spellcheck="false"></textarea>
+          </div>
+
+          <div class="input-card">
+            <div class="input-card-header">
+              <div>
+                <label class="field-label" for="recruit-record-input">录入员工信息</label>
+              </div>
+              <div class="button-row compact">
+                <button id="fill-recruit-example-btn" class="button ghost">填充示例</button>
+                <button id="clear-recruit-btn" class="button ghost">清空录入</button>
+              </div>
+            </div>
+            <textarea
+              id="recruit-record-input"
+              class="record-input"
+              placeholder="把外部 AI 按模板返回的员工信息粘贴到这里..."
+              spellcheck="false"
+            ></textarea>
+            <div class="button-row top-gap">
+              <button id="save-recruit-btn" class="button primary">保存员工</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="summary-modal" class="modal-overlay hidden">
+        <section class="modal-window">
+          <div class="panel-header">
+            <div>
+              <h2>工作总结</h2>
+              <p class="muted no-margin">汇总全部在职员工的任务、产出与投入，生成一份老板视角的工作日报。</p>
+            </div>
+            <div class="button-row compact">
+              <button id="generate-summary-btn" class="button primary">生成日报</button>
+              <button id="close-summary-modal-btn" class="button ghost">关闭</button>
+            </div>
+          </div>
+
+          <div class="report-card">
+            <div class="report-card-header">
+              <div>
+                <p class="summary-label">日报内容</p>
+                <h3>今日工作室日报</h3>
+              </div>
+            </div>
+            <textarea id="summary-output" class="report-output" readonly placeholder="点击“生成日报”后，这里会显示工作总结。"></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <canvas id="badclaude-whip-canvas" class="badclaude-whip-canvas" aria-hidden="true"></canvas>
+    <div id="impact-layer" class="impact-layer" aria-hidden="true"></div>
+    <div id="whip-cursor-follower" class="whip-cursor-follower" aria-hidden="true">
+      <img
+        id="whip-cursor-follower-img"
+        src="./assets/generated-effects/whip-idle.svg"
+        alt=""
+        width="128"
+        height="128"
+        draggable="false"
+      />
+    </div>
+    <script src="./badclaude-whip.js"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
